@@ -8,4 +8,8 @@ public class Task {
     public void setStatus(String status) {
 
     }
+
+    public String getTitle() {
+        return null;
+    }
 }
