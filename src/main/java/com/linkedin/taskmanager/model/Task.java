@@ -4,4 +4,8 @@ public class Task {
     public void setTitle(String title) {
         
     }
+
+    public void setStatus(String status) {
+
+    }
 }
