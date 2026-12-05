@@ -33,6 +33,22 @@ public class TaskRepositoryTest {
     }
 
     @Test
+    void testUpdateTaskStatus() {
+        //arrange
+        Task task = new Task("Test task", "To do");
+        taskRepository.save(task);
+
+        //act
+        task.setStatus("Done");
+        taskRepository.save(task);
+        Optional<Task> optionalTask = taskRepository.findById(task.getId());
+
+        //assert
+        assertFalse(optionalTask.isEmpty());
+        assertEquals("Done", optionalTask.get().getStatus());
+    }
+
+    @Test
     void testDeleteTask() {
         //assert
         Task task = new Task("Task to delete", "Done");
