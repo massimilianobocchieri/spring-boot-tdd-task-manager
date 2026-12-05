@@ -15,6 +15,10 @@ public class Task {
     private String title;
     private String status;
 
+    public Long getId() {
+        return id;
+    }
+
     public String getTitle() {
         return title;
     }
