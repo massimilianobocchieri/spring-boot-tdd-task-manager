@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -43,5 +44,23 @@ public class TaskRepositoryTest {
 
         //assert
         assertFalse(deletedTask.isPresent());
+    }
+
+    @Test
+    void findAllTasks() {
+        //arrange
+        Task task1 = new Task("Task 1", "To do");
+        taskRepository.save(task1);
+
+        Task task2 = new Task("Task 2", "Done");
+        taskRepository.save(task2);
+
+        //act
+        List<Task> tasks = taskRepository.findAll();
+
+        //assert
+        assertEquals(2, tasks.size());
+
+
     }
 }
