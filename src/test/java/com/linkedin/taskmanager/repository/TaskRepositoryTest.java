@@ -1,5 +1,6 @@
 package com.linkedin.taskmanager.repository;
 
+import com.linkedin.taskmanager.model.Task;
 import org.junit.jupiter.api.Test;
 
 public class TaskRepositoryTest {
