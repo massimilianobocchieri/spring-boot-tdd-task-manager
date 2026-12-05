@@ -12,6 +12,7 @@ public class TaskRepositoryTest {
         task.setStatus("To do");
 
         //act
+        Task savedTask = taskRepository.save(task);
 
         //assert
 
