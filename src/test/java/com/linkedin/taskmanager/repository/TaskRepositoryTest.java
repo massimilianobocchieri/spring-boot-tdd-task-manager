@@ -3,6 +3,8 @@ package com.linkedin.taskmanager.repository;
 import com.linkedin.taskmanager.model.Task;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 public class TaskRepositoryTest {
     TaskRepository taskRepository;
     @Test
@@ -16,6 +18,7 @@ public class TaskRepositoryTest {
         Task savedTask = taskRepository.save(task);
 
         //assert
+        assertNotNull(savedTask);
 
     }
 }
