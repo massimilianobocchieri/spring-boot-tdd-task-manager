@@ -28,6 +28,7 @@ public class TaskRepositoryTest {
         //assert
         assertNotNull(savedTask);
         assertEquals("Test task", savedTask.getTitle());
+        assertEquals("To do", savedTask.getStatus());
 
     }
 }
