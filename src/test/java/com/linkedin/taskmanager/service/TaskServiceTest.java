@@ -1,5 +1,6 @@
 package com.linkedin.taskmanager.service;
 
+import com.linkedin.taskmanager.exception.TaskNotFoundException;
 import com.linkedin.taskmanager.model.Task;
 import com.linkedin.taskmanager.repository.TaskRepository;
 import org.junit.jupiter.api.Test;
@@ -10,8 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -23,6 +23,16 @@ public class TaskServiceTest {
     @InjectMocks
     private TaskService taskService;
 
+
+    @Test
+    void testGetTaskById_TaskNotFound() {
+        //arrange
+        when(taskRepository.findById(1L)).thenReturn(Optional.empty());
+
+        //act & assert
+        assertThrows(TaskNotFoundException.class, () -> taskService.getTaskById(1L));
+        verify(taskRepository, times(1)).findById(1L);
+    }
 
     @Test
     public void testUpdateTaskStatus() {
@@ -41,5 +51,6 @@ public class TaskServiceTest {
         assertEquals("In progress", updatedTask.getStatus());
         verify(taskRepository, times(1)).findById(1L);
         verify(taskRepository, times(1)).save(task);
-}
+    }
+
 }

@@ -1,10 +1,9 @@
 package com.linkedin.taskmanager.service;
 
+import com.linkedin.taskmanager.exception.TaskNotFoundException;
 import com.linkedin.taskmanager.model.Task;
 import com.linkedin.taskmanager.repository.TaskRepository;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class TaskService {
@@ -16,12 +15,13 @@ public class TaskService {
     }
 
     public Task updateTaskStatus(long id, String status) {
-        Optional<Task> optionalTask = taskRepository.findById(id);
-        if (optionalTask.isPresent()) {
-            Task task = optionalTask.get();
-            task.setStatus(status);
-            return taskRepository.save(task);
-        }
-        return null;
+        Task taskToUpdate = getTaskById(id);
+        taskToUpdate.setStatus(status);
+        return taskRepository.save(taskToUpdate);
+    }
+
+    public Task getTaskById(long id) {
+        return taskRepository.findById(id)
+                .orElseThrow(() -> new TaskNotFoundException("Task not found, id: " + id));
     }
 }
