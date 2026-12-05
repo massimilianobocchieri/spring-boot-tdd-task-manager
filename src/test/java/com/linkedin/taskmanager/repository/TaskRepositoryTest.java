@@ -9,6 +9,8 @@ public class TaskRepositoryTest {
         //arrange
         Task task = new Task();
         task.setTitle("Test task");
+        task.setStatus("To do");
+
         //act
 
         //assert
