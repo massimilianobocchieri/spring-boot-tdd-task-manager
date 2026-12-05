@@ -60,6 +60,22 @@ public class TaskRepositoryTest {
 
         //assert
         assertEquals(2, tasks.size());
+    }
+
+    @Test
+    void findTaskById() {
+        //arrange
+        Task task = new Task("Test task", "To do");
+        Task savedTask = taskRepository.save(task);
+
+        //act
+        Optional<Task> optionalTask = taskRepository.findById(savedTask.getId());
+
+        //assert
+        assertFalse(optionalTask.isEmpty());
+        assertEquals(task.getId(), optionalTask.get().getId());
+        assertEquals("Test task", optionalTask.get().getTitle());
+        assertEquals("To do", optionalTask.get().getStatus());
 
 
     }
