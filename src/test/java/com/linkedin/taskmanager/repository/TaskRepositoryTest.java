@@ -4,6 +4,7 @@ import com.linkedin.taskmanager.model.Task;
 import org.junit.jupiter.api.Test;
 
 public class TaskRepositoryTest {
+    TaskRepository taskRepository;
     @Test
     void testSaveTask() {
         //arrange
