@@ -1,0 +1,16 @@
+package com.linkedin.taskmanager.repository;
+
+import org.junit.jupiter.api.Test;
+
+public class TaskRepositoryTest {
+    @Test
+    void testSaveTask(){
+        //arrange
+        Task task = new Task();
+
+        //act
+
+        //assert
+
+    }
+}
