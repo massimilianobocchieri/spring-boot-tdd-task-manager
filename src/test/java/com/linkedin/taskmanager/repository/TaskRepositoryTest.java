@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test;
 
 public class TaskRepositoryTest {
     @Test
-    void testSaveTask(){
+    void testSaveTask() {
         //arrange
         Task task = new Task();
-
+        task.setTitle("Test task");
         //act
 
         //assert
