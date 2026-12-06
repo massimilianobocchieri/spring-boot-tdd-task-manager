@@ -112,7 +112,10 @@ public class TaskServiceTest {
 
         // act
         taskService.deleteTask(1L);
+
         // assert
+        verify(taskRepository, times(1)).findById(1L);
+        verify(taskRepository, times(1)).delete(existingTask);
 
     }
 
