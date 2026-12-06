@@ -104,6 +104,21 @@ public class TaskServiceTest {
     }
 
     @Test
+    void testUpdateTask() {
+        // arrange
+        Task existingTask = new Task(1L, "Old title", "To do");
+        Task updatedTaskData = new Task("New title", "Done");
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(existingTask));
+        when(taskRepository.save(any(Task.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // act
+        Task updatedTask = taskService.updateTask(1L, updatedTaskData);
+        // assert
+
+    }
+
+    @Test
     public void testDeleteTask() {
         // arrange
         Task existingTask = new Task(1L, "Test task to delete", "To do");
