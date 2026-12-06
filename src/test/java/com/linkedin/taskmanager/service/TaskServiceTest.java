@@ -71,6 +71,18 @@ public class TaskServiceTest {
     }
 
     @Test
+    void testCreateTask() {
+        // arrange
+        Task task = new Task("Test Task", "To do");
+        when(taskRepository.save(any())).thenReturn(task);
+
+        // act
+        taskService.createTask(task);
+
+        // assert
+    }
+
+    @Test
     public void testUpdateTaskStatus() {
         // arrange
         Task task = new Task(1L, "Existing task", "To do");
