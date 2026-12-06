@@ -41,6 +41,10 @@ public class TaskService {
     }
 
     public Task updateTask(long id, Task taskData) {
-      return null;
+        Task taskToUpdate = getTaskById(id);
+        taskToUpdate.setTitle(taskData.getTitle());
+        taskToUpdate.setStatus(taskData.getStatus());
+        Task updatedTask = taskRepository.save(taskToUpdate);
+        return updatedTask;
     }
 }
