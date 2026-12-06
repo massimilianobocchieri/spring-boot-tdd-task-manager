@@ -9,6 +9,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,6 +24,24 @@ public class TaskServiceTest {
 
     @InjectMocks
     private TaskService taskService;
+
+    @Test
+    void testGetAllTasks() {
+        // arrange
+        List<Task> tasks = List.of(
+                new Task("Task 1", "To do"),
+                new Task("Task 2", "Done")
+        );
+        when(taskRepository.findAll()).thenReturn(tasks);
+
+        // act
+        List<Task> retrievedTasks = taskService.getAllTasks();
+
+        // assert
+        assertEquals(tasks.size(), retrievedTasks.size());
+        assertEquals(tasks, retrievedTasks);
+        verify(taskRepository, times(1)).findAll();
+    }
 
     @Test
     void testGetTaskById() {
