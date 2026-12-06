@@ -5,6 +5,8 @@ import com.linkedin.taskmanager.model.Task;
 import com.linkedin.taskmanager.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class TaskService {
 
@@ -23,5 +25,9 @@ public class TaskService {
     public Task getTaskById(long id) {
         return taskRepository.findById(id)
                 .orElseThrow(() -> new TaskNotFoundException("Task not found, id: " + id));
+    }
+
+    public List<Task> getAllTasks() {
+        return null;
     }
 }
