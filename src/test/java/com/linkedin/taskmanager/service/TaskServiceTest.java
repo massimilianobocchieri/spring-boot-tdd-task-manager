@@ -23,30 +23,46 @@ public class TaskServiceTest {
     @InjectMocks
     private TaskService taskService;
 
+    @Test
+    void testGetTaskById() {
+        // arrange
+        Task task1 = new Task(1L, "Task 1", "To do");
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task1));
+
+        // act
+        Task retrievedTask = taskService.getTaskById(1L);
+
+        // assert
+        assertNotNull(retrievedTask);
+        assertEquals(1L, retrievedTask.getId());
+        assertEquals("Task 1", retrievedTask.getTitle());
+        assertEquals("To do", retrievedTask.getStatus());
+        verify(taskRepository, times(1)).findById(1L);
+    }
 
     @Test
     void testGetTaskById_TaskNotFound() {
-        //arrange
+        // arrange
         when(taskRepository.findById(1L)).thenReturn(Optional.empty());
 
-        //act & assert
+        // act & assert
         assertThrows(TaskNotFoundException.class, () -> taskService.getTaskById(1L));
         verify(taskRepository, times(1)).findById(1L);
     }
 
     @Test
     public void testUpdateTaskStatus() {
-        //arrange
+        // arrange
         Task task = new Task(1L, "Existing task", "To do");
         when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
         when(taskRepository.save(any())).thenReturn(task);
 
 
-        //act
+        // act
         Task updatedTask = taskService.updateTaskStatus(1L, "In progress");
 
 
-        //assert
+        // assert
         assertNotNull(updatedTask);
         assertEquals("In progress", updatedTask.getStatus());
         verify(taskRepository, times(1)).findById(1L);
