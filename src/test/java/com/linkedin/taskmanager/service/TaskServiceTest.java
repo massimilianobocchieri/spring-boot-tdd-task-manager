@@ -114,8 +114,12 @@ public class TaskServiceTest {
 
         // act
         Task updatedTask = taskService.updateTask(1L, updatedTaskData);
-        // assert
 
+        // assert
+        assertNotNull(updatedTask);
+        assertEquals("New title", updatedTask.getTitle());
+        assertEquals("Done", updatedTask.getStatus());
+        verify(taskRepository, times(1)).save(updatedTask);
     }
 
     @Test

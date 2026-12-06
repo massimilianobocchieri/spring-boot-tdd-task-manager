@@ -39,4 +39,8 @@ public class TaskService {
         Task taskToDelete = getTaskById(id);
         taskRepository.delete(taskToDelete);
     }
+
+    public Task updateTask(long id, Task taskData) {
+      return null;
+    }
 }
