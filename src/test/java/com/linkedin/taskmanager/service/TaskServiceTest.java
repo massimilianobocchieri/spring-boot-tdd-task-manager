@@ -9,7 +9,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -116,7 +115,17 @@ public class TaskServiceTest {
         // assert
         verify(taskRepository, times(1)).findById(1L);
         verify(taskRepository, times(1)).delete(existingTask);
+    }
 
+    @Test
+    public void testDeleteTask_TaskNotFound() {
+        // arrange
+        when(taskRepository.findById(1L)).thenReturn(Optional.empty());
+
+        // act & assert
+        assertThrows(TaskNotFoundException.class, () -> taskService.deleteTask(1L));
+        verify(taskRepository, times(1)).findById(1L);
+        verify(taskRepository, never()).delete(any());
     }
 
 }
