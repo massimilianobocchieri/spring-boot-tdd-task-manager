@@ -77,9 +77,12 @@ public class TaskServiceTest {
         when(taskRepository.save(any())).thenReturn(task);
 
         // act
-        taskService.createTask(task);
+        Task createdTask = taskService.createTask(task);
 
         // assert
+        assertNotNull(createdTask);
+        assertEquals("Test Task", createdTask.getTitle());
+        verify(taskRepository, times(1)).save(task);
     }
 
     @Test
