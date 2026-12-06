@@ -19,7 +19,6 @@ public class TaskController {
 
     @GetMapping
     public List<Task> getAllTasks() {
-        List<Task> tasks = taskService.getAllTasks();
-        return tasks;
+        return taskService.getAllTasks();
     }
 }
