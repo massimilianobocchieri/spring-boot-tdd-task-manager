@@ -104,4 +104,16 @@ public class TaskServiceTest {
         verify(taskRepository, times(1)).save(task);
     }
 
+    @Test
+    public void testDeleteTask() {
+        // arrange
+        Task existingTask = new Task(1L, "Test task to delete", "To do");
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(existingTask));
+
+        // act
+        taskService.deleteTask(1L);
+        // assert
+
+    }
+
 }
