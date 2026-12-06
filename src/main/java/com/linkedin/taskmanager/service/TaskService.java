@@ -28,6 +28,7 @@ public class TaskService {
     }
 
     public List<Task> getAllTasks() {
-        return null;
+        List<Task> allTasks = taskRepository.findAll();
+        return allTasks;
     }
 }

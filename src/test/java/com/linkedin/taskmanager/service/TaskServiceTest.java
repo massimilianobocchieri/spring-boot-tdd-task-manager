@@ -39,6 +39,8 @@ public class TaskServiceTest {
 
         // assert
         assertNotNull(retrievedTasks);
+        assertEquals(2, retrievedTasks.size());
+        verify(taskRepository, times(1)).findAll();
     }
 
     @Test
