@@ -36,6 +36,7 @@ public class TaskService {
     }
 
     public void deleteTask(long id) {
-
+        Task taskToDelete = getTaskById(id);
+        taskRepository.delete(taskToDelete);
     }
 }
