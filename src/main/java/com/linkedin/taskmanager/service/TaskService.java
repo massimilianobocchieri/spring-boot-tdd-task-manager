@@ -32,6 +32,7 @@ public class TaskService {
     }
 
     public Task createTask(Task task) {
-        return null;
+        Task createdTask = taskRepository.save(task);
+        return createdTask;
     }
 }
