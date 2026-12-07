@@ -1,5 +1,6 @@
 package com.linkedin.taskmanager.controller;
 
+import com.linkedin.taskmanager.exception.TaskNotFoundException;
 import com.linkedin.taskmanager.model.Task;
 import com.linkedin.taskmanager.service.TaskService;
 import org.junit.jupiter.api.Test;
@@ -61,6 +62,18 @@ public class TaskControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.title").value("Task 1"))
                 .andExpect(jsonPath("$.status").value("To do"));
+        verify(taskService).getTaskById(1L);
+    }
+
+    @Test
+    void testGetTaskById_TaskNotFound() throws Exception {
+        // arrange
+        when(taskService.getTaskById(1L)).thenThrow(new TaskNotFoundException("Task Not Found"));
+
+        //act & assert
+        mockMvc.perform(get("/tasks/1"))
+                .andExpect(status().isNotFound());
+
         verify(taskService).getTaskById(1L);
     }
 
