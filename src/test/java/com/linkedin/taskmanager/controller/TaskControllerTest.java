@@ -13,12 +13,10 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -97,5 +95,26 @@ public class TaskControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(task)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testUpdateTask() throws Exception {
+        // arrange
+        Task updatedTask = new Task(1L, "Updated task", "In progress");
+        when(taskService.updateTask(eq(1L), any(Task.class)))
+                .thenReturn(updatedTask);
+
+        String taskJson = objectMapper.writeValueAsString(updatedTask);
+
+        // act & assert
+        mockMvc.perform(put("/tasks/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(taskJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Updated task"))
+                .andExpect(jsonPath("$.status").value("In progress"));
+
+        verify(taskService).updateTask(1L, updatedTask);
     }
 }
