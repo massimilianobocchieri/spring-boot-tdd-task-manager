@@ -13,12 +13,11 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
+import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TaskController.class)
 public class TaskControllerTest {
@@ -68,32 +67,34 @@ public class TaskControllerTest {
     @Test
     void testCreateTask() throws Exception {
         //arrange
-        Task task = new Task("Controller test task", "To do");
-        when(taskService.createTask(any(Task.class))).thenReturn(task);
+        Task taskToCreate = new Task("Controller test taskToCreate", "To do");
+        Task savedTask = new Task(1L, "Controller test taskToCreate", "To do");
+        when(taskService.createTask(any(Task.class))).thenReturn(savedTask);
 
         //act & assert
         mockMvc.perform(post("/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(task)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Controller test task"))
+                        .content(objectMapper.writeValueAsString(taskToCreate)))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", endsWith("/tasks/1")))
+                .andExpect(jsonPath("$.title").value("Controller test taskToCreate"))
                 .andExpect(jsonPath("$.status").value("To do"));
 
         verify(taskService).createTask(argThat(t ->
-                "Controller test task".equals(t.getTitle()) && "To do".equals(t.getStatus())
+                "Controller test taskToCreate".equals(t.getTitle()) && "To do".equals(t.getStatus())
         ));
     }
 
     @Test
     void testCreateTask_InvalidInput() throws Exception {
         // arrange
-        Task task = new Task("", "To do");
-        when(taskService.createTask(any(Task.class))).thenReturn(task);
+        Task taskToCreate = new Task("", "To do");
+        when(taskService.createTask(any(Task.class))).thenReturn(taskToCreate);
 
         // act && assert
         mockMvc.perform(post("/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(task)))
+                        .content(objectMapper.writeValueAsString(taskToCreate)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -117,4 +118,6 @@ public class TaskControllerTest {
 
         verify(taskService).updateTask(1L, updatedTask);
     }
+
+
 }
