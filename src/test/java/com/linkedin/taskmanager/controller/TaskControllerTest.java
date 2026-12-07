@@ -13,6 +13,9 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -51,8 +54,8 @@ public class TaskControllerTest {
     @Test
     void testCreateTask() throws Exception {
         //arrange
-        Task task = new Task("Controller test task", " To do");
-        when(taskService.createTask(task)).thenReturn(task);
+        Task task = new Task("Controller test task", "To do");
+        when(taskService.createTask(any(Task.class))).thenReturn(task);
 
         //act & assert
         mockMvc.perform(post("/tasks")
@@ -60,9 +63,9 @@ public class TaskControllerTest {
                         .content(objectMapper.writeValueAsString(task)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Controller test task"))
-                .andExpect(jsonPath("$.description").value("To do"));
-
-
-        //assert
+                .andExpect(jsonPath("$.status").value("To do"));
+        verify(taskService).createTask(argThat(t ->
+                "Controller test task".equals(t.getTitle()) && "To do".equals(t.getStatus())
+        ));
     }
 }
