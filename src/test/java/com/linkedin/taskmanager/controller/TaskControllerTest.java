@@ -3,6 +3,7 @@ package com.linkedin.taskmanager.controller;
 import com.linkedin.taskmanager.exception.TaskNotFoundException;
 import com.linkedin.taskmanager.model.Task;
 import com.linkedin.taskmanager.service.TaskService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -13,15 +14,18 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
-import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TaskController.class)
-public class TaskControllerTest {
+class TaskControllerTest {
+
+    private static final String BASE_URL = "/tasks";
+    private static final long TASK_ID = 1L;
 
     @MockitoBean
     private TaskService taskService;
@@ -32,117 +36,122 @@ public class TaskControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private Task defaultTask;
+
+    @BeforeEach
+    void setUp() {
+        defaultTask = new Task(TASK_ID, "Default task", "To do");
+    }
+
     @Test
-    void testGetAllTasks() throws Exception {
+    void shouldGetAllTasks() throws Exception {
         // arrange
         List<Task> tasks = List.of(
-                new Task("Task 1", " To do"),
-                new Task("Task 2", " In progress")
+                defaultTask,
+                new Task(2L, "Task 2", "In progress")
         );
         when(taskService.getAllTasks()).thenReturn(tasks);
 
         // act & assert
-        mockMvc.perform(get("/tasks").contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get(BASE_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].title").value("Task 1"))
+                .andExpect(jsonPath("$[0].title").value("Default task"))
                 .andExpect(jsonPath("$[1].title").value("Task 2"));
+
+        verify(taskService, times(1)).getAllTasks();
     }
 
     @Test
-    void testGetTaskById() throws Exception {
+    void shouldGetTaskById() throws Exception {
         // arrange
-        Task task = new Task(1L, "Task 1", "To do");
-        when(taskService.getTaskById(1L)).thenReturn(task);
+        when(taskService.getTaskById(TASK_ID)).thenReturn(defaultTask);
 
         // act & assert
-        mockMvc.perform(get("/tasks/1")
-                        .contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get(BASE_URL + "/{id}", TASK_ID))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.title").value("Task 1"))
+                .andExpect(jsonPath("$.id").value(TASK_ID))
+                .andExpect(jsonPath("$.title").value("Default task"))
                 .andExpect(jsonPath("$.status").value("To do"));
-        verify(taskService).getTaskById(1L);
+
+        verify(taskService, times(1)).getTaskById(TASK_ID);
     }
 
     @Test
-    void testGetTaskById_TaskNotFound() throws Exception {
+    void shouldReturnNotFoundWhenTaskDoesNotExist() throws Exception {
         // arrange
-        when(taskService.getTaskById(1L)).thenThrow(new TaskNotFoundException("Task Not Found"));
+        when(taskService.getTaskById(TASK_ID))
+                .thenThrow(new TaskNotFoundException("Task not found, id: " + TASK_ID));
 
-        //act & assert
-        mockMvc.perform(get("/tasks/1"))
-                .andExpect(status().isNotFound());
+        // act & assert
+        mockMvc.perform(get(BASE_URL + "/{id}", TASK_ID))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("Task not found, id: " + TASK_ID));
 
-        verify(taskService).getTaskById(1L);
+        verify(taskService, times(1)).getTaskById(TASK_ID);
     }
 
     @Test
-    void testCreateTask() throws Exception {
-        //arrange
-        Task taskToCreate = new Task("Controller test taskToCreate", "To do");
-        Task savedTask = new Task(1L, "Controller test taskToCreate", "To do");
-        when(taskService.createTask(any(Task.class))).thenReturn(savedTask);
+    void shouldCreateTask() throws Exception {
+        // arrange
+        Task taskToCreate = new Task("Default task", "To do");
+        when(taskService.createTask(any(Task.class))).thenReturn(defaultTask);
 
-        //act & assert
-        mockMvc.perform(post("/tasks")
+        // act & assert
+        mockMvc.perform(post(BASE_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(taskToCreate)))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", endsWith("/tasks/1")))
-                .andExpect(jsonPath("$.title").value("Controller test taskToCreate"))
+                .andExpect(header().string("Location", endsWith("/tasks/" + TASK_ID)))
+                .andExpect(jsonPath("$.title").value("Default task"))
                 .andExpect(jsonPath("$.status").value("To do"));
 
-        verify(taskService).createTask(argThat(t ->
-                "Controller test taskToCreate".equals(t.getTitle()) && "To do".equals(t.getStatus())
+        verify(taskService, times(1)).createTask(argThat(t ->
+                "Default task".equals(t.getTitle()) && "To do".equals(t.getStatus())
         ));
     }
 
     @Test
-    void testCreateTask_InvalidInput() throws Exception {
+    void shouldReturnBadRequestWhenCreateTaskInputIsInvalid() throws Exception {
         // arrange
-        Task taskToCreate = new Task("", "To do");
-        when(taskService.createTask(any(Task.class))).thenReturn(taskToCreate);
+        Task invalidTask = new Task("", "To do");
 
-        // act && assert
-        mockMvc.perform(post("/tasks")
+        // act & assert
+        mockMvc.perform(post(BASE_URL)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(taskToCreate)))
+                        .content(objectMapper.writeValueAsString(invalidTask)))
                 .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(taskService);
     }
 
     @Test
-    void testUpdateTask() throws Exception {
+    void shouldUpdateTask() throws Exception {
         // arrange
-        Task updatedTask = new Task(1L, "Updated task", "In progress");
-        when(taskService.updateTask(eq(1L), any(Task.class)))
-                .thenReturn(updatedTask);
-
-        String taskJson = objectMapper.writeValueAsString(updatedTask);
+        Task updatedTask = new Task(TASK_ID, "Updated task", "In progress");
+        when(taskService.updateTask(eq(TASK_ID), any(Task.class))).thenReturn(updatedTask);
 
         // act & assert
-        mockMvc.perform(put("/tasks/1")
+        mockMvc.perform(put(BASE_URL + "/{id}", TASK_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(taskJson))
+                        .content(objectMapper.writeValueAsString(updatedTask)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value(TASK_ID))
                 .andExpect(jsonPath("$.title").value("Updated task"))
                 .andExpect(jsonPath("$.status").value("In progress"));
 
-        verify(taskService).updateTask(1L, updatedTask);
+        verify(taskService, times(1)).updateTask(eq(TASK_ID), any(Task.class));
     }
 
     @Test
-    void testDeleteTask() throws Exception {
+    void shouldDeleteTask() throws Exception {
         // arrange
-        //this method is useful mainly for spy, for mocks its its standard behavior
-        //also this syntax is for void return type methods
-        doNothing().when(taskService).deleteTask(1L);
+        doNothing().when(taskService).deleteTask(TASK_ID);
 
-        //act & assert
-        mockMvc.perform(delete("/tasks/1")
-                        .contentType(MediaType.APPLICATION_JSON))
+        // act & assert
+        mockMvc.perform(delete(BASE_URL + "/{id}", TASK_ID))
                 .andExpect(status().isNoContent());
-        verify(taskService).deleteTask(1L);
+
+        verify(taskService, times(1)).deleteTask(TASK_ID);
     }
 }
