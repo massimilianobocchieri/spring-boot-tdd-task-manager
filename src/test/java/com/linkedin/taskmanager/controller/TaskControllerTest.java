@@ -119,5 +119,17 @@ public class TaskControllerTest {
         verify(taskService).updateTask(1L, updatedTask);
     }
 
+    @Test
+    void testDeleteTask() throws Exception {
+        // arrange
+        //this method is useful mainly for spy, for mocks its its standard behavior
+        //also this syntax is for void return type methods
+        doNothing().when(taskService).deleteTask(1L);
 
+        //act & assert
+        mockMvc.perform(delete("/tasks/1")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNoContent());
+        verify(taskService).deleteTask(1L);
+    }
 }
