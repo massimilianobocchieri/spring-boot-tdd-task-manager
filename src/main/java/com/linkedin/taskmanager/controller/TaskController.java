@@ -22,7 +22,6 @@ public class TaskController {
 
     @PostMapping
     public Task createTask(@RequestBody Task task) {
-        Task createdTask = taskService.createTask(task);
-        return createdTask;
+        return taskService.createTask(task);
     }
 }
