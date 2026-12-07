@@ -1,6 +1,7 @@
 package com.linkedin.taskmanager.repository;
 
 import com.linkedin.taskmanager.model.Task;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -11,88 +12,84 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
-public class TaskRepositoryTest {
+class TaskRepositoryTest {
 
-    //This is an INTEGRATION TEST, using Repository not as a mock but as a real injection even if an h2 in memory
-    //A Unit Test would have used a mock and not annotated the Test class as @DataJpaTest
+    // Integration slice test using a real TaskRepository backed by an in-memory H2 database
     @Autowired
     TaskRepository taskRepository;
 
-    @Test
-    void testSaveTask() {
-        //arrange
-        Task task = new Task("Test task", "To do");
+    private Task defaultTask;
 
+    @BeforeEach
+    void setUp() {
+        defaultTask = new Task("Test task", "To do");
+    }
+
+    @Test
+    void shouldSaveTask() {
         //act
-        Task savedTask = taskRepository.save(task);
+        Task savedTask = taskRepository.save(defaultTask);
 
         //assert
         assertNotNull(savedTask);
+        assertNotNull(savedTask.getId());
         assertEquals("Test task", savedTask.getTitle());
         assertEquals("To do", savedTask.getStatus());
     }
 
     @Test
-    void testUpdateTaskStatus() {
+    void shouldUpdateTaskStatus() {
         //arrange
-        Task task = new Task("Test task", "To do");
-        taskRepository.save(task);
+        Task savedTask = taskRepository.saveAndFlush(defaultTask);
 
         //act
-        task.setStatus("Done");
-        taskRepository.save(task);
-        Optional<Task> optionalTask = taskRepository.findById(task.getId());
+        savedTask.setStatus("Done");
+        taskRepository.save(savedTask);
+        Optional<Task> updatedTask = taskRepository.findById(savedTask.getId());
 
         //assert
-        assertFalse(optionalTask.isEmpty());
-        assertEquals("Done", optionalTask.get().getStatus());
+        assertTrue(updatedTask.isPresent());
+        assertEquals("Done", updatedTask.get().getStatus());
     }
 
     @Test
-    void testDeleteTask() {
-        //assert
-        Task task = new Task("Task to delete", "Done");
-        Task savedTask = taskRepository.save(task);
+    void shouldDeleteTask() {
+        // arrange
+        Task savedTask = taskRepository.save(defaultTask);
 
-        //act
+        // act
         taskRepository.delete(savedTask);
-        Optional<Task> deletedTask = taskRepository.findById(task.getId());
+        Optional<Task> deletedTask = taskRepository.findById(savedTask.getId());
 
-        //assert
-        assertFalse(deletedTask.isPresent());
+        // assert
+        assertTrue(deletedTask.isEmpty());
     }
 
     @Test
-    void findAllTasks() {
-        //arrange
-        Task task1 = new Task("Task 1", "To do");
-        taskRepository.save(task1);
+    void shouldFindAllTasks() {
+        // arrange
+        taskRepository.save(defaultTask);
+        taskRepository.save(new Task("Task 2", "Done"));
 
-        Task task2 = new Task("Task 2", "Done");
-        taskRepository.save(task2);
-
-        //act
+        // act
         List<Task> tasks = taskRepository.findAll();
 
-        //assert
+        // assert
         assertEquals(2, tasks.size());
     }
 
     @Test
-    void findTaskById() {
-        //arrange
-        Task task = new Task("Test task", "To do");
-        Task savedTask = taskRepository.save(task);
+    void shouldFindTaskById() {
+        // arrange
+        Task savedTask = taskRepository.save(defaultTask);
 
-        //act
-        Optional<Task> optionalTask = taskRepository.findById(savedTask.getId());
+        // act
+        Optional<Task> foundTask = taskRepository.findById(savedTask.getId());
 
-        //assert
-        assertFalse(optionalTask.isEmpty());
-        assertEquals(task.getId(), optionalTask.get().getId());
-        assertEquals("Test task", optionalTask.get().getTitle());
-        assertEquals("To do", optionalTask.get().getStatus());
-
-
+        // assert
+        assertTrue(foundTask.isPresent());
+        assertEquals(savedTask.getId(), foundTask.get().getId());
+        assertEquals("Test task", foundTask.get().getTitle());
+        assertEquals("To do", foundTask.get().getStatus());
     }
 }
