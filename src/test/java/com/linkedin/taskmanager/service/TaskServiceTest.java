@@ -3,6 +3,7 @@ package com.linkedin.taskmanager.service;
 import com.linkedin.taskmanager.exception.TaskNotFoundException;
 import com.linkedin.taskmanager.model.Task;
 import com.linkedin.taskmanager.repository.TaskRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,19 +18,29 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class TaskServiceTest {
+class TaskServiceTest {
+
+    private static final long TASK_ID = 1L;
+
     @Mock
     private TaskRepository taskRepository;
 
     @InjectMocks
     private TaskService taskService;
 
+    private Task defaultTask;
+
+    @BeforeEach
+    void setUp() {
+        defaultTask = new Task(TASK_ID, "Default task", "To do");
+    }
+
     @Test
-    void testGetAllTasks() {
+    void shouldGetAllTasks() {
         // arrange
         List<Task> tasks = List.of(
-                new Task("Task 1", "To do"),
-                new Task("Task 2", "Done")
+                defaultTask,
+                new Task(2L, "Task 2", "Done")
         );
         when(taskRepository.findAll()).thenReturn(tasks);
 
@@ -43,107 +54,103 @@ public class TaskServiceTest {
     }
 
     @Test
-    void testGetTaskById() {
+    void shouldGetTaskById() {
         // arrange
-        Task task1 = new Task(1L, "Task 1", "To do");
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task1));
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(defaultTask));
 
         // act
-        Task retrievedTask = taskService.getTaskById(1L);
+        Task retrievedTask = taskService.getTaskById(TASK_ID);
 
         // assert
         assertNotNull(retrievedTask);
-        assertEquals(1L, retrievedTask.getId());
-        assertEquals("Task 1", retrievedTask.getTitle());
+        assertEquals(TASK_ID, retrievedTask.getId());
+        assertEquals("Default task", retrievedTask.getTitle());
         assertEquals("To do", retrievedTask.getStatus());
-        verify(taskRepository, times(1)).findById(1L);
+        verify(taskRepository, times(1)).findById(TASK_ID);
     }
 
     @Test
-    void testGetTaskById_TaskNotFound() {
+    void shouldThrowExceptionWhenTaskNotFoundOnGet() {
         // arrange
-        when(taskRepository.findById(1L)).thenReturn(Optional.empty());
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.empty());
 
         // act & assert
-        assertThrows(TaskNotFoundException.class, () -> taskService.getTaskById(1L));
-        verify(taskRepository, times(1)).findById(1L);
+        assertThrows(TaskNotFoundException.class, () -> taskService.getTaskById(TASK_ID));
+        verify(taskRepository, times(1)).findById(TASK_ID);
     }
 
     @Test
-    void testCreateTask() {
+    void shouldCreateTask() {
         // arrange
-        Task task = new Task("Test Task", "To do");
-        when(taskRepository.save(any())).thenReturn(task);
+        Task newTask = new Task("New task", "To do");
+        when(taskRepository.save(any(Task.class))).thenReturn(newTask);
 
         // act
-        Task createdTask = taskService.createTask(task);
+        Task createdTask = taskService.createTask(newTask);
 
         // assert
         assertNotNull(createdTask);
-        assertEquals("Test Task", createdTask.getTitle());
-        verify(taskRepository, times(1)).save(task);
+        assertEquals("New task", createdTask.getTitle());
+        verify(taskRepository, times(1)).save(newTask);
     }
 
     @Test
-    public void testUpdateTaskStatus() {
+    public void shouldUpdateTaskStatus() {
         // arrange
-        Task task = new Task(1L, "Existing task", "To do");
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
-        when(taskRepository.save(any())).thenReturn(task);
-
-
-        // act
-        Task updatedTask = taskService.updateTaskStatus(1L, "In progress");
-
-
-        // assert
-        assertNotNull(updatedTask);
-        assertEquals("In progress", updatedTask.getStatus());
-        verify(taskRepository, times(1)).findById(1L);
-        verify(taskRepository, times(1)).save(task);
-    }
-
-    @Test
-    void testUpdateTask() {
-        // arrange
-        Task existingTask = new Task(1L, "Old title", "To do");
-        Task updatedTaskData = new Task("New title", "Done");
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(existingTask));
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(defaultTask));
         when(taskRepository.save(any(Task.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         // act
-        Task updatedTask = taskService.updateTask(1L, updatedTaskData);
+        Task updatedTask = taskService.updateTaskStatus(TASK_ID, "In progress");
+
+        // assert
+        assertNotNull(updatedTask);
+        assertEquals("In progress", updatedTask.getStatus());
+        verify(taskRepository, times(1)).findById(TASK_ID);
+        verify(taskRepository, times(1)).save(defaultTask);
+    }
+
+    @Test
+    void shouldUpdateTask() {
+        // arrange
+        Task updatedTaskData = new Task("New title", "Done");
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(defaultTask));
+        when(taskRepository.save(any(Task.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // act
+        Task updatedTask = taskService.updateTask(TASK_ID, updatedTaskData);
 
         // assert
         assertNotNull(updatedTask);
         assertEquals("New title", updatedTask.getTitle());
         assertEquals("Done", updatedTask.getStatus());
-        verify(taskRepository, times(1)).save(updatedTask);
+        verify(taskRepository, times(1)).findById(TASK_ID);
+        verify(taskRepository, times(1)).save(defaultTask);
     }
 
     @Test
-    public void testDeleteTask() {
+    public void shouldDeleteTask() {
         // arrange
-        Task existingTask = new Task(1L, "Test task to delete", "To do");
-        when(taskRepository.findById(1L)).thenReturn(Optional.of(existingTask));
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.of(defaultTask));
 
         // act
-        taskService.deleteTask(1L);
+        taskService.deleteTask(TASK_ID);
 
         // assert
-        verify(taskRepository, times(1)).findById(1L);
-        verify(taskRepository, times(1)).delete(existingTask);
+        verify(taskRepository, times(1)).findById(TASK_ID);
+        verify(taskRepository, times(1)).delete(defaultTask);
     }
 
     @Test
-    public void testDeleteTask_TaskNotFound() {
+    public void shouldThrowExceptionWhenTaskNotFoundOnDelete() {
         // arrange
-        when(taskRepository.findById(1L)).thenReturn(Optional.empty());
+        when(taskRepository.findById(TASK_ID)).thenReturn(Optional.empty());
 
         // act & assert
-        assertThrows(TaskNotFoundException.class, () -> taskService.deleteTask(1L));
-        verify(taskRepository, times(1)).findById(1L);
+        assertThrows(TaskNotFoundException.class, () -> taskService.deleteTask(TASK_ID));
+        verify(taskRepository, times(1)).findById(TASK_ID);
         verify(taskRepository, never()).delete(any());
     }
 

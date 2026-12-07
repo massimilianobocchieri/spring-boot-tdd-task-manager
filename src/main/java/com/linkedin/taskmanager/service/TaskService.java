@@ -16,10 +16,8 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public Task updateTaskStatus(long id, String status) {
-        Task taskToUpdate = getTaskById(id);
-        taskToUpdate.setStatus(status);
-        return taskRepository.save(taskToUpdate);
+    public List<Task> getAllTasks() {
+        return taskRepository.findAll();
     }
 
     public Task getTaskById(long id) {
@@ -27,17 +25,8 @@ public class TaskService {
                 .orElseThrow(() -> new TaskNotFoundException("Task not found, id: " + id));
     }
 
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll();
-    }
-
     public Task createTask(Task task) {
         return taskRepository.save(task);
-    }
-
-    public void deleteTask(long id) {
-        Task taskToDelete = getTaskById(id);
-        taskRepository.delete(taskToDelete);
     }
 
     public Task updateTask(long id, Task taskData) {
@@ -45,5 +34,16 @@ public class TaskService {
         taskToUpdate.setTitle(taskData.getTitle());
         taskToUpdate.setStatus(taskData.getStatus());
         return taskRepository.save(taskToUpdate);
+    }
+
+    public Task updateTaskStatus(long id, String status) {
+        Task taskToUpdate = getTaskById(id);
+        taskToUpdate.setStatus(status);
+        return taskRepository.save(taskToUpdate);
+    }
+
+    public void deleteTask(long id) {
+        Task taskToDelete = getTaskById(id);
+        taskRepository.delete(taskToDelete);
     }
 }
