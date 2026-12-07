@@ -52,6 +52,7 @@ The repository history reflects an incremental TDD progression across architectu
 Clone the repository and run the full test suite using the Maven Wrapper:
 
 ```bash
-git clone [https://github.com/massimilianobocchieri/spring-boot-tdd-task-manager.git](https://github.com/massimilianobocchieri/spring-boot-tdd-task-manager.git)
+git clone https://github.com/massimilianobocchieri/spring-boot-tdd-task-manager.git
 cd spring-boot-tdd-task-manager
 ./mvnw test
+```
