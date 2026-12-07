@@ -52,6 +52,22 @@ public class TaskControllerTest {
     }
 
     @Test
+    void testGetTaskById() throws Exception {
+        // arrange
+        Task task = new Task(1L, "Task 1", "To do");
+        when(taskService.getTaskById(1L)).thenReturn(task);
+
+        // act & assert
+        mockMvc.perform(get("/tasks/1")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Task 1"))
+                .andExpect(jsonPath("$.status").value("To do"));
+        verify(taskService).getTaskById(1L);
+    }
+
+    @Test
     void testCreateTask() throws Exception {
         //arrange
         Task task = new Task("Controller test task", "To do");
