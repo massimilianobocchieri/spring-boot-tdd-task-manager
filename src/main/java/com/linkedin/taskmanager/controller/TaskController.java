@@ -34,4 +34,12 @@ public class TaskController {
         Task createdTask = taskService.createTask(task);
         return ResponseEntity.ok(createdTask);
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Task> updateTask(@PathVariable Long id,
+                                           @Valid @RequestBody Task task) {
+
+        Task updatedTask = taskService.updateTask(id, task);
+        return ResponseEntity.ok(updatedTask);
+    }
 }
