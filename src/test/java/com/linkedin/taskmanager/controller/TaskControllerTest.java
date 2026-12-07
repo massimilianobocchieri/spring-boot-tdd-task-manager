@@ -64,8 +64,22 @@ public class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Controller test task"))
                 .andExpect(jsonPath("$.status").value("To do"));
+
         verify(taskService).createTask(argThat(t ->
                 "Controller test task".equals(t.getTitle()) && "To do".equals(t.getStatus())
         ));
+    }
+
+    @Test
+    void testCreateTask_InvalidInput() throws Exception {
+        // arrange
+        Task task = new Task("", "To do");
+        when(taskService.createTask(any(Task.class))).thenReturn(task);
+
+        // act && assert
+        mockMvc.perform(post("/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(task)))
+                .andExpect(status().isBadRequest());
     }
 }
